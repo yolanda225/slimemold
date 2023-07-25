@@ -6,8 +6,15 @@
 
 - geographical: lakes, .. (osm)
 - traffic (Verkehrsdetektion)
-- population distribution: https://daten.berlin.de/datensaetze/einwohnerdichte-2022-umweltatlas-wfs
+- population distribution: https://daten.berlin.de/datensaetze/einwohnerdichte-2022-umweltatlas-wfs 
+Planungsräume und Größe
+https://www.berlin.de/sen/sbw/stadtdaten/stadtwissen/sozialraumorientierte-planungsgrundlagen/lebensweltlich-orientierte-raeume/
+'Flächennutzung der Planungsräume 2015'
+https://www.govdata.de/daten/-/details/einwohnerinnen-und-einwohner-in-berlin-in-lor-planungsraumen-am-31-12-2020
+
 - s-bahn (osm)
+
+- bahn https://www.vbb.de/vbb-services/api-open-data/datensaetze/
 
 #### Simulate Slime Mold
 
