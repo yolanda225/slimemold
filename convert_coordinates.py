@@ -8,6 +8,17 @@ bbox_berlin = {'maxlat': 52.6697240587,
 
 # convert to image size
 def convert_coordinates(bbox, lat, lon, img_size):
+    """convert coordinates of bounding box to image coordinates
+
+    Args:
+        bbox (dict): bounding box of input coordinates
+        lat (float): latitude
+        lon (float): longitude
+        img_size (int): image width/height
+
+    Returns:
+        (int, int): image coordinates
+    """
     lat_range = bbox['maxlat'] - bbox['minlat']
     lon_range = bbox['maxlon'] - bbox['minlon']
 
@@ -16,7 +27,7 @@ def convert_coordinates(bbox, lat, lon, img_size):
 
     x = (lat-bbox['minlat']) * x_scaling_factor
     y = (lon-bbox['minlon']) * y_scaling_factor
-    return (int(x),int(y)) # round as well?
+    return (int(x),int(img_size-y)) 
 
 
 
