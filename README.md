@@ -16,6 +16,13 @@ https://www.govdata.de/daten/-/details/einwohnerinnen-und-einwohner-in-berlin-in
 
 - bahn https://www.vbb.de/vbb-services/api-open-data/datensaetze/
 
+-paris metro https://gt.rstudio.com/reference/metro.html#dataset-introduced
+https://transitfeeds.com/p/regie-autonome-des-transports-parisiens/413
+
+- rome https://data.europa.eu/data/datasets/dati-del-trasporto-pubblico-gtfs-del-comune-di-roma?locale=en 
+
+-metro general https://zenodo.org/record/1186215 
+
 #### Simulate Slime Mold
 
 - implement Paper

@@ -5,10 +5,12 @@ bbox_berlin = {'maxlat': 52.6697240587,
                }
 
 # Framework environment
-SIZE = 200
+SIZE = 1100
+
 POPULATION = 0.04 * SIZE**2 #10% of grid area
 diffK = 3 # Diffusion kernel size
 decayT = 0.3 # Trail-map chemoattractant diffusion decay factor
+
 # Agent
 SA = 45 # FL and FR sensor angle from forward position
 RA = 45 # Agent rotation angle

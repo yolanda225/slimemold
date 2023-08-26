@@ -5,27 +5,34 @@ import networkx as nx
 import matplotlib.pyplot as plt
 import pandas as pd
 
-routes = pd.read_csv('data/VBB/routes.txt')
-routes = routes[routes['route_type'] == 400]
+path = 'data/metros/gtfs_berlin/'
 
-trips = pd.read_csv('data/VBB/trips.txt')
+routes = pd.read_csv(path+'routes.txt')
+if 'rome' in path:
+    routes = routes[routes['agency_id'] == 'OP1']
+    routes = routes[routes['route_short_name'].str.startswith('ME')]
+if 'paris' in path:
+    routes = routes[routes['route_short_name'].isin(map(str,range(17)))]
+if 'berlin' in path:
+    routes = routes[routes['route_type'] == 400]
+
+trips = pd.read_csv(path+'trips.txt')
 trips = routes.merge(trips, left_on='route_id', right_on='route_id')
 
-stop_times = pd.read_csv('data/VBB/stop_times.txt')
+stop_times = pd.read_csv(path+'stop_times.txt')
 ubahn = trips.merge(stop_times, left_on='trip_id', right_on='trip_id')
-stop_times
 
 lines = []
 for u in ubahn['route_short_name'].unique():
     line = ubahn[ubahn['route_short_name']== u].reset_index()
     max_id = int(line[['stop_sequence']].idxmax())
-    start = max_id - line['stop_sequence'][max_id]
+    start = max_id - line['stop_sequence'][max_id] 
     max_line = line[start:max_id]
     lines.append(max_line)
 
 lines_df = pd.concat(lines)
 
-stops = pd.read_csv('data/VBB/stops.txt')
+stops = pd.read_csv(path+'stops.txt')
 stops = stops[['stop_id','stop_name','stop_lat', 'stop_lon']]
 metro_lines = lines_df.merge(stops, right_on='stop_id', left_on='stop_id',how='left')
 metro_lines = metro_lines[['route_short_name', 'stop_name', 'stop_lat', 'stop_lon']]
