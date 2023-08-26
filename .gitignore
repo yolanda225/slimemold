@@ -1,5 +1,2 @@
-*.txt
 *.pyc
-*.csv
-*.xlsx
 animations/*
