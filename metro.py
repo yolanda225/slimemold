@@ -54,8 +54,19 @@ for n in G.nodes:
     lat = metro_lines[mask]['stop_lat'].to_numpy()[0]
     pos[n] = [lon,lat]
 
+import networkx as nx
+import matplotlib.pyplot as plt
 
-fig = plt.figure(figsize=(10, 7))
+
+# Get positions of nodes with one or three or more edges
+positions_with_one_edge = {node: position for node, position in pos.items() if G.degree(node) == 1}
+positions_intersection = {node: position for node, position in pos.items() if G.degree(node) >= 3}
+
+positions_intersection.update(positions_with_one_edge)
+
+
+
+"""fig = plt.figure(figsize=(10, 7))
 nx.draw(G, pos, 
 
         node_color='C1', 
@@ -63,4 +74,4 @@ nx.draw(G, pos,
         node_size=12, 
         with_labels=False)
 
-plt.show()
+plt.show()"""

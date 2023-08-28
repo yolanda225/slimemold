@@ -75,3 +75,8 @@ def fill_polygons(image, df, bbox):
             if not contour == []:
                 cv2.fillPoly(image, pts = [np.array(contour)], color =(1))
     return image
+
+def calc_point(x, y, rad, offset):
+        new_x = x+offset*np.cos(rad)
+        new_y = y+offset*np.sin(rad)
+        return (int(np.round(new_x)),int(np.round(new_y)))

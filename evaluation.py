@@ -1,4 +1,5 @@
 import networkx as nx
+import math
 
 # Calculate the total weight of all edges - Cost
 def calculate_cost(G):
@@ -21,7 +22,7 @@ def calculate_density(cost, area):
 def calculate_extensiveness(cost, population):
     extensiveness = cost/ population
     norm_extensiveness = 1-1/extensiveness
-    return norm_extensiveness
+    return norm_extensiveness, extensiveness
 
 # usage
 def calculate_usage(users, population):
@@ -42,13 +43,13 @@ def calculate_efficiency(G):
 # robustness
 def calculate_robustness(G):
     shortest_paths = dict(nx.all_pairs_dijkstra_path_length(G, weight='weight'))
+    original_sum = sum(length for lengths in shortest_paths.values() for length in lengths.values())
     original_sums = []
     removed_sums = []
     for node in G.nodes():
         G_removed = G.copy()
         G_removed.remove_node(node)
         removed_path_lengths = dict(nx.all_pairs_dijkstra_path_length(G_removed))
-        original_sum = sum(length for lengths in shortest_paths.values() for length in lengths.values())
         removed_sum = sum(length for lengths in removed_path_lengths.values() for length in lengths.values())
         original_sums.append(original_sum)
         removed_sums.append(removed_sum)
@@ -56,4 +57,8 @@ def calculate_robustness(G):
     return CA
 
 def calculate_score(args):
-    return sum(args)/len(args)
+    product = 1.0
+    for score in args:
+        product *= score
+    geometric_mean = math.pow(product, 1.0 / len(args))
+    return geometric_mean

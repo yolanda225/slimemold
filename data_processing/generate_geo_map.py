@@ -31,7 +31,7 @@ def fill_polygons(image, df):
                     contour.append(converted)
 
             if not contour == []:
-                cv2.fillPoly(image, pts = [np.array(contour)], color =-5)
+                cv2.fillPoly(image, pts = [np.array(contour)], color =-1)
     return image
 
 # data retrieved from osm with tags: natural=water and water=lake
@@ -45,6 +45,6 @@ image = np.zeros((SIZE,SIZE))
 fill_polygons(image, protected_areas)
 fill_polygons(image, lakes)
 
-
 geo_map = np.array(image)
+geo_map *= 0.2
 
