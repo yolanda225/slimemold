@@ -46,5 +46,4 @@ fill_polygons(image, protected_areas)
 fill_polygons(image, lakes)
 
 geo_map = np.array(image)
-geo_map *= 0.2
 
