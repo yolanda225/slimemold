@@ -10,7 +10,7 @@ from data_processing.generate_population_map import pop_map
 
 
 def derive_points(env_map, num):
-    density_threshold = 0.5  # Adjust as needed
+    density_threshold = np.max(env_map)/6 
     high_density_areas = np.where(env_map > density_threshold)
 
     # Get coordinates of high-density points
@@ -20,12 +20,12 @@ def derive_points(env_map, num):
     representative_points = {}
 
     # Define a distance threshold for point selection
-    distance_threshold = 60  # Adjust as needed
+    distance_threshold = 60# Adjust as needed
 
     # Iterate through the high-density points and store one point per area
     for point in high_density_points:
         x, y = point
-        if env_map[y, x] not in representative_points or env_map[y, x] > representative_points[env_map[y, x]]:
+        if env_map[y, x] not in representative_points or env_map[y, x] > np.all(representative_points[env_map[y, x]]):
             # Check distance to existing selected points
             point_is_close = False
             for selected_point in representative_points.values():
@@ -42,10 +42,11 @@ def derive_points(env_map, num):
     selected_points = [x for x in selected_points if x != []]
     return selected_points
 
-
+"""
 selected_points_map = np.zeros((SIZE,SIZE))
-for point in derive_points(traf_map,30):
+for point in derive_points(pop_map,40):
     (x,y) = point
     selected_points_map[(y,x)] = 1
 
 selected_points_map = cv2.GaussianBlur(selected_points_map,(21,21),0)
+"""
