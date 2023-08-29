@@ -3,6 +3,7 @@ import matplotlib.image as mpimg
 from PIL import Image
 import datetime
 import os
+import random
 import pickle
 import warnings
 warnings.filterwarnings("ignore")
@@ -40,26 +41,40 @@ def convert_coordinates(bbox, lat, lon, img_size):
     y = (lon-bbox['minlon']) * y_scaling_factor
     return (int(img_size-x),int(y)) #try switching x and y
 
+def select_random_percent(dictionary, percent):
+    random.seed(4)
+    items = list(dictionary.items())
+    random.shuffle(items)
+    num_to_select = int(len(items) * percent)
+    selected_items = items[:num_to_select]
+    selected_dict = dict(selected_items)
+    return selected_dict
 
 def create_nodes(num_derived_nodes, intersection=True, percent_random=0):
     converted_nodes = []
+    randoms = {}
+    if percent_random > 0:
+        randoms = select_random_percent(pos, percent_random)
+
     if intersection: 
         positions = positions_intersection
+        positions.update(randoms)
     else: 
         positions = pos
+        if percent_random > 0:
+            positions = randoms
+        
+
     for p in positions.values():
         converted_nodes.append(convert_coordinates(bbox_berlin, p[1], p[0], 1100))
     
     all_nodes = converted_nodes + derive_points(pop_map,int(num_derived_nodes*0.75)) + derive_points(traf_map, int(num_derived_nodes*0.25))
-    if percent_random > 0:
-        indices = np.random.choice(len(converted_nodes), len(converted_nodes)*percent_random)
-        all_nodes = [converted_nodes[ind] for ind in indices]
 
     nodes_zoomed = [(x-150,y-150) for (x,y) in all_nodes]
     return nodes_zoomed
 
 def combine_maps(maps):
-    return sum(maps)[150:950,150:950]
+    return sum(maps)[150:950,150:950] # zoom in for better network formation
 
 
 def initialize(nodes):
@@ -113,10 +128,10 @@ if __name__ == "__main__" :
     # simulation 6: True, True, 20, 0 -> with cond and intersection and 20 derived points
     # simulation 7: True, True, 40, 0 -> with cond and intersections and 40 derived_points
 
-    use_conditional_maps = True
+    use_conditional_maps = False
     use_intersections = True
     num_derived_nodes = 0
-    percent_random_nodes = 0
+    percent_random_nodes = 0.25
 
     pickle_file = 'animations/pickled_state_time.pkl'
 
@@ -141,7 +156,7 @@ if __name__ == "__main__" :
     iterations = 100
     with tqdm(total=iterations) as pbar:
         for i in range(iterations):
-            im = step(trail_map, data_map, food, 500, conditional_maps)
+            im = step(trail_map, data_map, food, 400, conditional_maps)
             ims.append(im)
             pbar.update(1)
 
