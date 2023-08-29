@@ -1,0 +1,11 @@
+{
+"decay": 0.96, 
+"food": 5, 
+"diffK": 5,
+"population": 24200.0, 
+"conditional": true, 
+"intersections": true, 
+"derived": 40.0, 
+"random": 0
+}
+
