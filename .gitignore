@@ -1,2 +1,4 @@
 *.pyc
 animations/*
+slime_results/*
+animations2/*

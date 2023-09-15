@@ -47,7 +47,7 @@ class Agent:
         fl = self.sample_trail(trail_map.grid, sensor_left)
         fr = self.sample_trail(trail_map.grid, sensor_right)
 
-        if not conditional_map==[]:
+        if len(conditional_map)>0:
             if random.random() < 0.1:
                 f += self.sample_trail(conditional_map, sensor_front)
                 fl += self.sample_trail(conditional_map, sensor_left)

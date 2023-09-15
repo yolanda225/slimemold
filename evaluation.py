@@ -49,7 +49,7 @@ def calculate_robustness(G):
     for node in G.nodes():
         G_removed = G.copy()
         G_removed.remove_node(node)
-        removed_path_lengths = dict(nx.all_pairs_dijkstra_path_length(G_removed))
+        removed_path_lengths = dict(nx.all_pairs_shortest_path_length(G_removed))
         removed_sum = sum(length for lengths in removed_path_lengths.values() for length in lengths.values())
         original_sums.append(original_sum)
         removed_sums.append(removed_sum)

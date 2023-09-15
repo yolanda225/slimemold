@@ -41,4 +41,4 @@ max_value = np.max(pop_map)
 
 # Rescale the image pixel values to be between 0 and 1
 pop_map = (pop_map - min_value) / (max_value - min_value)
-pop_map *= 0.2
+pop_map *= 0.5

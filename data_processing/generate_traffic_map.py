@@ -20,4 +20,4 @@ max_value = np.max(traf_map)
 
 # Rescale the image pixel values to be between 0 and 1
 traf_map = (traf_map - min_value) / (max_value - min_value)
-traf_map *= 0.02
+traf_map *= 0.2

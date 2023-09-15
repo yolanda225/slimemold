@@ -66,12 +66,18 @@ def create_nodes(num_derived_nodes, intersection=True, percent_random=0):
         
 
     for p in positions.values():
-        converted_nodes.append(convert_coordinates(bbox_berlin, p[1], p[0], 1100))
+        converted_nodes.append(convert_coordinates(bbox_berlin, p[1], p[0], SIZE))
     
     all_nodes = converted_nodes + derive_points(pop_map,int(num_derived_nodes*0.75)) + derive_points(traf_map, int(num_derived_nodes*0.25))
 
     nodes_zoomed = [(x-150,y-150) for (x,y) in all_nodes]
     return nodes_zoomed
+
+def remove_restricted_nodes(nodes, conditional_map):
+    for node in nodes:
+        if conditional_map[node] < 0:
+            nodes.remove(node)
+    return nodes
 
 def combine_maps(maps):
     return sum(maps)[150:950,150:950] # zoom in for better network formation
@@ -128,16 +134,17 @@ if __name__ == "__main__" :
     # simulation 6: True, True, 20, 0 -> with cond and intersection and 20 derived points
     # simulation 7: True, True, 40, 0 -> with cond and intersections and 40 derived_points
 
-    use_conditional_maps = False
+    use_conditional_maps = True
     use_intersections = True
-    num_derived_nodes = 0
-    percent_random_nodes = 0.25
+    num_derived_nodes = 20
+    percent_random_nodes = 0
 
     pickle_file = 'animations/pickled_state_time.pkl'
 
     nodes = create_nodes(num_derived_nodes, use_intersections, percent_random_nodes)
     if use_conditional_maps:
         conditional_maps = combine_maps([geo_map, traf_map, pop_map])
+        nodes = remove_restricted_nodes(nodes, conditional_maps)
     else:
         conditional_maps = []
 
