@@ -22,6 +22,10 @@ $ pip install -r requirements.txt
 
 - if a conversion of the network image to a graph is desired, the path to the image should be entered in 'image_to_graph.ipynb' and the code cells executed
 
+## Structure of the project:
+
+![Alt Text](docs/architecture.png)
+
 
 
 
