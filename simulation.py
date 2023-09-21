@@ -11,8 +11,8 @@ warnings.filterwarnings("ignore")
 from data_processing.generate_population_map import pop_map
 from data_processing.generate_traffic_map import traf_map
 from data_processing.generate_geo_map import geo_map
-from derive_points import *
-from metro import positions_intersection, pos
+from utils import *
+from metro_extraction import positions_intersection, pos
 from config import *
 from slime.agent import Agent
 from slime.data_map import DataMap
@@ -42,6 +42,15 @@ def convert_coordinates(bbox, lat, lon, img_size):
     return (int(img_size-x),int(y)) #try switching x and y
 
 def select_random_percent(dictionary, percent):
+    """select a given share of random stations
+
+    Args:
+        dictionary (dict): dictionary of stations
+        percent (float): share of random stations
+
+    Returns:
+        dict: dictionary of stations
+    """
     random.seed(4)
     items = list(dictionary.items())
     random.shuffle(items)
@@ -51,6 +60,16 @@ def select_random_percent(dictionary, percent):
     return selected_dict
 
 def create_nodes(num_derived_nodes, intersection=True, percent_random=0):
+    """create the starting points for the slime mold simulation
+
+    Args:
+        num_derived_nodes (int): number of derived points from conditional maps
+        intersection (bool, optional): if to use only intersections from Berlins metro network. Defaults to True.
+        percent_random (float, optional): share of random stations. Defaults to 0.
+
+    Returns:
+        dict: dictionary of starting points for the slime mold simulation
+    """
     converted_nodes = []
     randoms = {}
     if percent_random > 0:
@@ -64,16 +83,22 @@ def create_nodes(num_derived_nodes, intersection=True, percent_random=0):
         if percent_random > 0:
             positions = randoms
         
-
     for p in positions.values():
         converted_nodes.append(convert_coordinates(bbox_berlin, p[1], p[0], SIZE))
-    
     all_nodes = converted_nodes + derive_points(pop_map,int(num_derived_nodes*0.75)) + derive_points(traf_map, int(num_derived_nodes*0.25))
-
     nodes_zoomed = [(x-150,y-150) for (x,y) in all_nodes]
     return nodes_zoomed
 
 def remove_restricted_nodes(nodes, conditional_map):
+    """remove nodes that lay in restricted areas of conditional map
+
+    Args:
+        nodes (dict): dictionary of stations
+        conditional_map (float[][]): map that includes population density, traffic congestion and geographical restrictions of Berlin
+
+    Returns:
+        dict: dictionary of station locations
+    """
     for node in nodes:
         if conditional_map[node] < 0:
             nodes.remove(node)
@@ -84,6 +109,16 @@ def combine_maps(maps):
 
 
 def initialize(nodes):
+    """initialize the slime mold simulation
+
+    Args:
+        nodes (dict): dictionary of starting points for the slime mold simulation behaving as food sources
+
+    Returns:
+        TrailMap: map that stores slime mold trails
+        DataMap: map that stores slime mold agent positions
+        FoodSources: food locations
+    """
     data_map = DataMap(SIZE, POPULATION)
     trail_map = TrailMap(SIZE)
     food = FoodSources(nodes)
@@ -96,8 +131,19 @@ def initialize(nodes):
     data_map.clear_outer_parameter(geo_map)
     return trail_map, data_map, food
 
-# one step of evolving slime mold 
 def step(trail_map, data_map, food, iterations, conditional_maps=[]):
+    """one step of evolving slime mold
+
+    Args:
+        trail_map (TrailMap): map that stores slime mold trails
+        data_map (DataMap): map that stores slime mold agent positions
+        food (FoodSources): food locations
+        iterations (int): number of iterations
+        conditional_maps (float[][], optional): map that includes population density, traffic congestion and geographical restrictions of Berlin. Defaults to [].
+
+    Returns:
+        float[][]: map of slime mold trails
+    """
     for i in range(iterations):
         food.apply(trail_map, food_strength)
         trail_map.diffuse(diffK)
@@ -111,6 +157,18 @@ def step(trail_map, data_map, food, iterations, conditional_maps=[]):
     return trail_map.grid
 
 def save_animation(ims, data_map, trail_map, food, use_conditional_maps, use_intersections, num_derived_nodes, percent_random_nodes):
+    """saves animation, final image and parameters to folder 'animations'
+
+    Args:
+        ims (float[][][]): array of trail map images
+        trail_map (TrailMap): map that stores slime mold trails
+        data_map (DataMap): map that stores slime mold agent positions
+        food (FoodSources): food locations
+        use_conditional_maps (bool): if to influence slime mold simulation with conditional maps
+        use_intersections (bool): if to use only intersections from Berlins metro network
+        num_derived_nodes (int): number of derived points from conditional maps
+        percent_random_nodes (float): share of random stations
+    """
     time = str(datetime.datetime.now())[:19]
     file_path= os.path.join("animations", f"{time}")
     # save gif and resulting image
@@ -125,20 +183,13 @@ def save_animation(ims, data_map, trail_map, food, use_conditional_maps, use_int
 
 if __name__ == "__main__" :
 
-    # simulation 1: False, True, 0, 0 -> without cond and only intersections
-    # simulation 2: False, False, 0, 0.5 -> without cond and 50% of nodes
-    # simulation 3: False, False, 0, 0.25 -> without cond and 25% of nodes
-    # simulation 4: False, False, 0, 0 -> without cond and with all metro stations
-
-    # simulation 5: True, True, 0, 0 -> with cond and only intersections
-    # simulation 6: True, True, 20, 0 -> with cond and intersection and 20 derived points
-    # simulation 7: True, True, 40, 0 -> with cond and intersections and 40 derived_points
-
+    # parameters
     use_conditional_maps = True
     use_intersections = True
     num_derived_nodes = 20
     percent_random_nodes = 0
 
+    # if starting from pickled state enter path
     pickle_file = 'animations/pickled_state_time.pkl'
 
     nodes = create_nodes(num_derived_nodes, use_intersections, percent_random_nodes)
@@ -160,10 +211,10 @@ if __name__ == "__main__" :
         ims = []
 
     # append images to gif
-    iterations = 100
+    iterations = 10
     with tqdm(total=iterations) as pbar:
         for i in range(iterations):
-            im = step(trail_map, data_map, food, 400, conditional_maps)
+            im = step(trail_map, data_map, food, 4, conditional_maps)
             ims.append(im)
             pbar.update(1)
 
