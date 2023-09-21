@@ -1,43 +1,31 @@
-# SlimeMold
+# Slime Mold
 
-## Steps
+Biological network formation serves as an inspiration for transportation networks. One organism that is known to create efficient networks is the slime mold. This work uses a slime
+mold simulation to create an optimized Berlin metro network by letting the slime mold sim-
+ulation connect the metro stations in an efficient manner. Conditional Planning is applied by
+including the factors population, traffic, and, geography into the model. The additional infor-
+mation ensures a better adaptation of the network to the specific environment. The resulting
+networks are evaluated and compared to the original metro network.
 
-#### Process data
+![Animated GIF](animations/simulation_allnodes.gif)
 
-- geographical: lakes, .. (osm)
-- traffic (Verkehrsdetektion)
-- population distribution: https://daten.berlin.de/datensaetze/einwohnerdichte-2022-umweltatlas-wfs 
-Planungsräume und Größe
-https://www.berlin.de/sen/sbw/stadtdaten/stadtwissen/sozialraumorientierte-planungsgrundlagen/lebensweltlich-orientierte-raeume/
-'Flächennutzung der Planungsräume 2015'
-https://www.govdata.de/daten/-/details/einwohnerinnen-und-einwohner-in-berlin-in-lor-planungsraumen-am-31-12-2020
+## How to run the simulation:
 
-- s-bahn (osm)
+- clone repository and install requirements 
+```bash
+$ pip install -r requirements.txt
+```
 
-- bahn https://www.vbb.de/vbb-services/api-open-data/datensaetze/
+- navigate to the simulation.py file and specify which combination of stations to use, if to include conditional factors, etc. 
 
--paris metro https://gt.rstudio.com/reference/metro.html#dataset-introduced
-https://transitfeeds.com/p/regie-autonome-des-transports-parisiens/413
+- execute the file, which will save the simulation as gif and the final image in 'animations' 
 
-- rome https://data.europa.eu/data/datasets/dati-del-trasporto-pubblico-gtfs-del-comune-di-roma?locale=en 
+- if a conversion of the network image to a graph is desired, the path to the image should be entered in 'image_to_graph.ipynb' and the code cells executed
 
--metro general https://zenodo.org/record/1186215 
 
-#### Simulate Slime Mold
 
-- implement Paper
-- extract food sources from data (metro stations)
-    - transform coordinates into image points
-    - insert as food
-- run simulation
-- convert resulting image to Graph -> wolfram
-- evalauate:
-    - functions for distance between all pair of nodes, length of network
 
-#### Design influence of Data to Slime Mold
 
-- population distribution -> size and strength of food stimuli
-- geographical restrictions -> prohibit moving there
-- traffic congestion areas -> food stimuli?
+
 
 
