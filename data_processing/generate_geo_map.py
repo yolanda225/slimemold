@@ -4,9 +4,9 @@ import cv2
 import numpy as np
 
 from config import *
-from utils import *
+from utils import convert_coordinates
 
-def fill_polygons(image, df):
+def fill_polygons(image, df, bbox):
     """fills polygons of geometry column of a dataframe
 
     Args:
@@ -26,7 +26,7 @@ def fill_polygons(image, df):
         contour = []
         for poly in polys:
             for coord in poly.exterior.coords:
-                converted = convert_coordinates(bbox_berlin, coord[1], coord[0], SIZE)
+                converted = convert_coordinates(bbox, coord[1], coord[0], SIZE)
                 if (all(ele >= 0 for ele in converted)):
                     contour.append(converted)
 
@@ -42,8 +42,8 @@ protected_areas = gpd.read_file('data/protected_areas.geojson')
 protected_areas = protected_areas[['id','name','geometry']].dropna()
 
 image = np.zeros((SIZE,SIZE))
-fill_polygons(image, protected_areas)
-fill_polygons(image, lakes)
+fill_polygons(image, protected_areas, bbox_berlin)
+fill_polygons(image, lakes, bbox_berlin)
 
 geo_map = np.array(image)
 

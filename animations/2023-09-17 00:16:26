@@ -1,0 +1,9 @@
+2023-09-17 00:16:26 : 
+decay:0.96,
+food:5,
+diffK:5,
+population:24200.0,
+conditional:False,
+intersections:True,
+num derived nodes:0,
+percent random:0.25

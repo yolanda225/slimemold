@@ -1,11 +1,9 @@
-import momepy
-import numpy as np
-import geopandas as gpd
 import networkx as nx
 import matplotlib.pyplot as plt
 import pandas as pd
 
-path = 'data/metros/gtfs_berlin/'
+city = 'berlin'
+path = f'data/metros/gtfs_{city}/'
 
 routes = pd.read_csv(path+'routes.txt')
 if 'rome' in path:
@@ -54,24 +52,17 @@ for n in G.nodes:
     lat = metro_lines[mask]['stop_lat'].to_numpy()[0]
     pos[n] = [lon,lat]
 
-import networkx as nx
-import matplotlib.pyplot as plt
-
-
-# Get positions of nodes with one or three or more edges
+# get positions of nodes with one or three or more edges -> intersections or end nodes
 positions_with_one_edge = {node: position for node, position in pos.items() if G.degree(node) == 1}
 positions_intersection = {node: position for node, position in pos.items() if G.degree(node) >= 3}
-
 positions_intersection.update(positions_with_one_edge)
 
 
-
-"""fig = plt.figure(figsize=(10, 7))
+fig = plt.figure(figsize=(10, 7))
 nx.draw(G, pos, 
-
         node_color='C1', 
         node_shape='s', 
         node_size=12, 
         with_labels=False)
 
-plt.show()"""
+#plt.show()

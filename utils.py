@@ -1,5 +1,12 @@
 import cv2
 import numpy as np
+from scipy.spatial import distance
+from config import *
+
+def calc_point(x, y, rad, offset):
+        new_x = x+offset*np.cos(rad)
+        new_y = y+offset*np.sin(rad)
+        return (int(np.round(new_x)),int(np.round(new_y)))
 
 def convert_coordinates(bbox, lat, lon, img_size):
     """convert coordinates of bounding box to image coordinates
@@ -45,38 +52,38 @@ def reverse_convert_coordinates(bbox, x, y, img_size):
     lon = (img_size - y) * y_scaling_factor + bbox['minlon']
     return [lat, lon]
 
-
-
-def fill_polygons(image, df, bbox):
-    """fills polygons of geometry column of a dataframe
+def derive_points(env_map, num):
+    """derive points from high desity areas of an environment map
 
     Args:
-        image (np.array): 2d-array
-        df (pd.DataFrame): dataframe, must contain geometry
-        bbox (dict): bounding box of input coordinates
+        env_map (int[][]): _description_
+        num (int): number of points
 
     Returns:
-        image: image with filled in polygons
+        int,int []: coordinates of derived points
     """
-    for i, row in df.iterrows():
+    density_threshold = np.max(env_map)/6 
+    high_density_areas = np.where(env_map > density_threshold)
+    high_density_points = list(zip(high_density_areas[1], high_density_areas[0]))
+    representative_points = {}
 
-        if row.geometry.geom_type == 'Polygon':
-            polys = [row.geometry]
-        elif row.geometry.geom_type == 'MultiPolygon':
-            polys = list(row.geometry.geoms)
+    # define a distance threshold for point selection
+    distance_threshold = 60
 
-        contour = []
-        for poly in polys:
-            for coord in poly.exterior.coords:
-                converted = convert_coordinates(bbox, coord[1], coord[0], len(image))
-                if (all(ele >= 0 for ele in converted)):
-                    contour.append(converted)
+    # iterate through high-density points and store one point per area
+    for point in high_density_points:
+        x, y = point
+        if env_map[y, x] not in representative_points or env_map[y, x] > np.all(representative_points[env_map[y, x]]):
+            point_is_close = False
+            for selected_point in representative_points.values():
+                if distance.euclidean(point, selected_point) < distance_threshold:
+                    point_is_close = True
+                    break
+            
+            if not point_is_close:
+                representative_points[env_map[y, x]] = point
 
-            if not contour == []:
-                cv2.fillPoly(image, pts = [np.array(contour)], color =(1))
-    return image
-
-def calc_point(x, y, rad, offset):
-        new_x = x+offset*np.cos(rad)
-        new_y = y+offset*np.sin(rad)
-        return (int(np.round(new_x)),int(np.round(new_y)))
+    sorted_points = sorted(representative_points.values(), key=lambda p: env_map[p[1], p[0]], reverse=True)
+    selected_points = sorted_points[:num]
+    selected_points = [x for x in selected_points if x != []]
+    return selected_points
