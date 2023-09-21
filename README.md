@@ -1,10 +1,8 @@
 # Slime Mold
 
 Biological network formation serves as an inspiration for transportation networks. One organism that is known to create efficient networks is the slime mold. This work uses a slime
-mold simulation to create an optimized Berlin metro network by letting the slime mold sim-
-ulation connect the metro stations in an efficient manner. Conditional Planning is applied by
-including the factors population, traffic, and, geography into the model. The additional infor-
-mation ensures a better adaptation of the network to the specific environment. The resulting
+mold simulation to create an optimized Berlin metro network by letting the slime mold simulation connect the metro stations in an efficient manner. Conditional Planning is applied by
+including the factors population, traffic, and, geography into the model. The additional information ensures a better adaptation of the network to the specific environment. The resulting
 networks are evaluated and compared to the original metro network.
 
 ![Animated GIF](animations/simulation_allnodes.gif)
